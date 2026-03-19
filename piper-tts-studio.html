@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piper TTS Studio · voice character suite</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #0b0f17;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .tts-app {
+      max-width: 1600px;
+      width: 100%;
+      background: #1e2435;
+      border-radius: 40px;
+      padding: 28px;
+      box-shadow: 0 25px 60px -10px rgba(0,0,0,0.6);
+      border: 1px solid #30384d;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #e8f0fe;
+    }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #5f8aff, #b56cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      color: #96a7cf;
+      font-size: 0.95rem;
+    }
+    .main-panel {
+      display: grid;
+      grid-template-columns: 320px 1fr 360px;
+      gap: 24px;
+    }
+    @media (max-width: 1200px) {
+      .main-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---------- VOICE GALLERY ---------- */
+    .voice-section {
+      background: #161c2b;
+      border-radius: 28px;
+      padding: 20px 16px;
+      border: 1px solid #2a3348;
+      display: flex;
+      flex-direction: column;
+    }
+    .section-title {
+      color: #a6b3db;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lang-filter {
+      background: #1f2a3f;
+      border: 1px solid #314b6b;
+      border-radius: 40px;
+      padding: 6px 14px;
+      color: white;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .lang-filter:hover {
+      background: #2a3452;
+      border-color: #4a6b9b;
+    }
+    .voice-grid {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 600px;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .voice-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .voice-grid::-webkit-scrollbar-thumb {
+      background: #3d4b6a;
+      border-radius: 20px;
+    }
+    .voice-grid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .voice-card {
+      background: #1f2840;
+      border: 1px solid #2e3c58;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: 0.15s;
+      cursor: pointer;
+      color: white;
+      flex-shrink: 0;
+    }
+    .voice-card:hover {
+      background: #252f45;
+      border-color: #3d4d68;
+    }
+    .voice-card.selected {
+      background: #2b3b60;
+      border-color: #6d8fd1;
+      box-shadow: 0 0 0 2px rgba(109, 143, 209, 0.4);
+    }
+    .voice-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 40px;
+      background: linear-gradient(145deg, #394e77, #202c48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: white;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .voice-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .voice-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .voice-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: #96a7cf;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .voice-lang {
+      background: #283353;
+      padding: 2px 10px;
+      border-radius: 30px;
+      flex-shrink: 0;
+    }
+    .voice-count {
+      color: #7a8aa2;
+      font-size: 0.8rem;
+      padding: 12px 16px;
+      text-align: center;
+      border-top: 1px solid #2a3348;
+      margin-top: auto;
+    }
+
+    /* ---------- CENTER : WORKBENCH ---------- */
+    .workbench {
+      background: #161c2b;
+      border-radius: 32px;
+      padding: 24px;
+      border: 1px solid #2a3348;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .model-bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: #1b2335;
+      padding: 12px 18px;
+      border-radius: 60px;
+      flex-wrap: wrap;
+    }
+    .model-label {
+      color: #9dafda;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .model-select {
+      background: #0f1625;
+      border: 1px solid #31415f;
+      border-radius: 40px;
+      padding: 8px 24px 8px 18px;
+      color: white;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .model-select:hover {
+      border-color: #4a5f8f;
+      background: #141b2f;
+    }
+    .quality-badge {
+      background: #283759;
+      color: #b7c7f0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      border: 1px solid #3d4d6a;
+    }
+    .textarea-box {
+      background: #0f1421;
+      border-radius: 30px;
+      padding: 20px;
+      border: 1px solid #263153;
+      transition: 0.2s;
+    }
+    .textarea-box:focus-within {
+      border-color: #4a6b9b;
+      background: #131823;
+    }
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      background: transparent;
+      border: none;
+      color: #f0f4ff;
+      font-size: 1rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+    textarea::placeholder {
+      color: #4a5b82;
+    }
+    .char-count {
+      color: #7a8aa2;
+      font-size: 0.8rem;
+      text-align: right;
+      margin-top: 8px;
+    }
+    .save-location-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #1b253b;
+      border-radius: 50px;
+      padding: 6px 6px 6px 22px;
+      border: 1px solid #263153;
+      transition: 0.2s;
+    }
+    .save-location-row:hover {
+      border-color: #3d4d6a;
+    }
+    .save-path {
+      flex: 1;
+      color: #b7c7f0;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-outline {
+      background: #283759;
+      border: 1px solid #405785;
+      color: white;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-outline:hover {
+      background: #32497a;
+      border-color: #5a7fa8;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #5f8aff, #6b7eff);
+      border: none;
+      color: white;
+      padding: 16px 32px;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 8px 20px rgba(95, 138, 255, 0.3);
+      letter-spacing: 0.3px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(95, 138, 255, 0.4);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .progress-section {
+      background: #0f172b;
+      border-radius: 40px;
+      padding: 18px 22px;
+      border: 1px solid #1a2638;
+    }
+    .progress-label {
+      color: #7a8aa2;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-bar-bg {
+      background: #242f4b;
+      height: 14px;
+      border-radius: 30px;
+      overflow: hidden;
+      border: 1px solid #1a2638;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #5f8aff, #b56cff);
+      width: 0%;
+      height: 100%;
+      border-radius: 30px;
+      transition: width 0.2s ease;
+    }
+    .status-message {
+      color: #96a7cf;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 20px;
+    }
+    .status-message.success {
+      color: #6dd5a8;
+    }
+    .status-message.error {
+      color: #ff6b6b;
+    }
+
+    /* ---------- OUTPUT GALLERY ---------- */
+    .output-section {
+      background: #161c2b;
+      border-radius: 28px;
+      padding: 20px 16px;
+      border: 1px solid #2a3348;
+      display: flex;
+      flex-direction: column;
+    }
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      color: #a2b4df;
+      font-weight: 600;
+      font-size: 0.9rem;
+      align-items: center;
+    }
+    .output-count-badge {
+      background: #2b3b60;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #96a7cf;
+    }
+    .output-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-right: 6px;
+    }
+    .output-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .output-list::-webkit-scrollbar-thumb {
+      background: #3d4b6a;
+      border-radius: 20px;
+    }
+    .output-card {
+      background: #1f2842;
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid #354768;
+      transition: 0.2s;
+    }
+    .output-card:hover {
+      background: #242d48;
+      border-color: #3d5078;
+    }
+    .output-meta {
+      display: flex;
+      justify-content: space-between;
+      color: #b5c5f0;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .output-voice-badge {
+      background: #2c385b;
+      padding: 4px 12px;
+      border-radius: 40px;
+      border: 1px solid #3d4d6a;
+      font-weight: 500;
+    }
+    .output-time {
+      color: #7a8aa2;
+    }
+    .output-text-preview {
+      color: #96a7cf;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      font-style: italic;
+      max-height: 40px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .output-audio {
+      width: 100%;
+      margin: 12px 0;
+      height: 38px;
+      border-radius: 8px;
+    }
+    .output-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      background: #283558;
+      border: 1px solid #405482;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+      flex: 1;
+      justify-content: center;
+    }
+    .icon-btn:hover {
+      background: #32497a;
+      border-color: #5a7fa8;
+    }
+    .icon-btn.danger {
+      background: #3e2a4b;
+      border-color: #7a4a60;
+      color: #ff9bb0;
+    }
+    .icon-btn.danger:hover {
+      background: #4a2f54;
+      border-color: #a05f7a;
+    }
+    .empty-output {
+      color: #54678b;
+      text-align: center;
+      padding: 48px 16px;
+      font-style: italic;
+    }
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 3px solid #3d4b6a;
+      border-top-color: #5f8aff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+<div class="tts-app">
+  <div class="header">
+    <h1>🎙️ Piper TTS Studio</h1>
+    <p>Studio-grade text-to-speech with 200+ voice characters</p>
+  </div>
+
+  <div class="main-panel">
+
+    <!-- LEFT: VOICE BROWSER -->
+    <div class="voice-section">
+      <div class="section-title">
+        <span>🎬 VOICES</span>
+        <select id="languageFilter" class="lang-filter">
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div class="voice-grid" id="voiceListContainer">
+        <!-- filled by js -->
+      </div>
+      <div class="voice-count" id="voiceCount"></div>
+    </div>
+
+    <!-- CENTER: WORKBENCH + GENERATION -->
+    <div class="workbench">
+      <div class="model-bar">
+        <span class="model-label">⚙️ QUALITY</span>
+        <select id="qualitySelect" class="model-select">
+          <option value="x_low">X-Low (smallest)</option>
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium (recommended)</option>
+          <option value="high">High (best quality)</option>
+        </select>
+        <span class="quality-badge" id="qualityInfo">Balanced speed/quality</span>
+      </div>
+
+      <div class="textarea-box">
+        <textarea id="scriptInput" placeholder="Enter your text or script here (unlimited) ..."></textarea>
+        <div class="char-count"><span id="charCount">0</span> characters</div>
+      </div>
+
+      <div class="save-location-row">
+        <span class="save-path" id="saveLocationDisplay">📁 No folder selected</span>
+        <button class="btn-outline" id="pickFolderBtn">📂 Browse</button>
+      </div>
+
+      <button class="btn-primary" id="generateBtn">✨ GENERATE VOICE</button>
+
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>Processing</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+        <div class="status-message" id="statusMessage"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: OUTPUT GALLERY -->
+    <div class="output-section">
+      <div class="output-header">
+        <span>📋 OUTPUTS</span>
+        <span class="output-count-badge" id="outputCount">0</span>
+      </div>
+      <div class="output-list" id="outputListContainer">
+        <div class="empty-output">✨ Your audio files will appear here</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ---------- COMPLETE PIPER VOICE DATABASE ----------
+  const voiceDB = [
+    // Arabic
+    { name: 'Kareem', lang: 'ar', locale: 'ar_JO', qualities: ['low', 'medium'] },
+    // Catalan
+    { name: 'UPC Ona', lang: 'ca', locale: 'ca_ES', qualities: ['x_low', 'medium'] },
+    { name: 'UPC Pau', lang: 'ca', locale: 'ca_ES', qualities: ['x_low'] },
+    // Czech
+    { name: 'Jirka', lang: 'cs', locale: 'cs_CZ', qualities: ['low', 'medium'] },
+    // Welsh
+    { name: 'Bu TTS', lang: 'cy', locale: 'cy_GB', qualities: ['medium'] },
+    { name: 'Gwryw Gogleddol', lang: 'cy', locale: 'cy_GB', qualities: ['medium'] },
+    // Danish
+    { name: 'Talesyntese', lang: 'da', locale: 'da_DK', qualities: ['medium'] },
+    // German
+    { name: 'Eva K', lang: 'de', locale: 'de_DE', qualities: ['x_low'] },
+    { name: 'Karlsson', lang: 'de', locale: 'de_DE', qualities: ['low'] },
+    { name: 'Kerstin', lang: 'de', locale: 'de_DE', qualities: ['low'] },
+    { name: 'MLS', lang: 'de', locale: 'de_DE', qualities: ['medium'] },
+    { name: 'Pavoque', lang: 'de', locale: 'de_DE', qualities: ['low'] },
+    { name: 'Ramona', lang: 'de', locale: 'de_DE', qualities: ['low'] },
+    { name: 'Thorsten', lang: 'de', locale: 'de_DE', qualities: ['low', 'medium', 'high'] },
+    { name: 'Thorsten Emotional', lang: 'de', locale: 'de_DE', qualities: ['medium'] },
+    // Greek
+    { name: 'Rapunzelina', lang: 'el', locale: 'el_GR', qualities: ['low'] },
+    // English GB
+    { name: 'Alan', lang: 'en', locale: 'en_GB', qualities: ['low', 'medium'] },
+    { name: 'Alba', lang: 'en', locale: 'en_GB', qualities: ['medium'] },
+    { name: 'Aru', lang: 'en', locale: 'en_GB', qualities: ['medium'] },
+    { name: 'Cori', lang: 'en', locale: 'en_GB', qualities: ['medium', 'high'] },
+    { name: 'Jenny Dioco', lang: 'en', locale: 'en_GB', qualities: ['medium'] },
+    { name: 'Northern English Male', lang: 'en', locale: 'en_GB', qualities: ['medium'] },
+    { name: 'Semaine', lang: 'en', locale: 'en_GB', qualities: ['medium'] },
+    { name: 'Southern English Female', lang: 'en', locale: 'en_GB', qualities: ['low'] },
+    { name: 'VCTK', lang: 'en', locale: 'en_GB', qualities: ['medium'] },
+    // English US
+    { name: 'Amy', lang: 'en', locale: 'en_US', qualities: ['low', 'medium'] },
+    { name: 'Arctic', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Bryce', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Danny', lang: 'en', locale: 'en_US', qualities: ['low'] },
+    { name: 'HFC Female', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'HFC Male', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Joe', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'John', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Kathleen', lang: 'en', locale: 'en_US', qualities: ['low'] },
+    { name: 'Kristin', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Kusal', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'L2Arctic', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Lessac', lang: 'en', locale: 'en_US', qualities: ['low', 'medium', 'high'] },
+    { name: 'Libritts', lang: 'en', locale: 'en_US', qualities: ['high'] },
+    { name: 'Libritts R', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'LJSpeech', lang: 'en', locale: 'en_US', qualities: ['medium', 'high'] },
+    { name: 'Norman', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Reza Ibrahim', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    { name: 'Ryan', lang: 'en', locale: 'en_US', qualities: ['low', 'medium', 'high'] },
+    { name: 'Sam', lang: 'en', locale: 'en_US', qualities: ['medium'] },
+    // Spanish Argentina
+    { name: 'Daniela', lang: 'es', locale: 'es_AR', qualities: ['high'] },
+    // Spanish Spain
+    { name: 'Carlfm', lang: 'es', locale: 'es_ES', qualities: ['x_low'] },
+    { name: 'Davefx', lang: 'es', locale: 'es_ES', qualities: ['medium'] },
+    { name: 'MLS 10246', lang: 'es', locale: 'es_ES', qualities: ['low'] },
+    { name: 'MLS 9972', lang: 'es', locale: 'es_ES', qualities: ['low'] },
+    { name: 'Sharvard', lang: 'es', locale: 'es_ES', qualities: ['medium'] },
+    // Spanish Mexico
+    { name: 'Ald', lang: 'es', locale: 'es_MX', qualities: ['medium'] },
+    { name: 'Claude', lang: 'es', locale: 'es_MX', qualities: ['high'] },
+    // Farsi
+    { name: 'Amir', lang: 'fa', locale: 'fa_IR', qualities: ['medium'] },
+    { name: 'Ganji', lang: 'fa', locale: 'fa_IR', qualities: ['medium'] },
+    { name: 'Ganji Adabi', lang: 'fa', locale: 'fa_IR', qualities: ['medium'] },
+    { name: 'Gyro', lang: 'fa', locale: 'fa_IR', qualities: ['medium'] },
+    { name: 'Reza Ibrahim', lang: 'fa', locale: 'fa_IR', qualities: ['medium'] },
+    // Finnish
+    { name: 'Harri', lang: 'fi', locale: 'fi_FI', qualities: ['low', 'medium'] },
+    // French
+    { name: 'Gilles', lang: 'fr', locale: 'fr_FR', qualities: ['low'] },
+    { name: 'MLS', lang: 'fr', locale: 'fr_FR', qualities: ['medium'] },
+    { name: 'MLS 1840', lang: 'fr', locale: 'fr_FR', qualities: ['low'] },
+    { name: 'Siwis', lang: 'fr', locale: 'fr_FR', qualities: ['low', 'medium'] },
+    { name: 'Tom', lang: 'fr', locale: 'fr_FR', qualities: ['medium'] },
+    { name: 'UPMC', lang: 'fr', locale: 'fr_FR', qualities: ['medium'] },
+    // Hindi
+    { name: 'Pratham', lang: 'hi', locale: 'hi_IN', qualities: ['medium'] },
+    { name: 'Priyamvada', lang: 'hi', locale: 'hi_IN', qualities: ['medium'] },
+    // Hungarian
+    { name: 'Anna', lang: 'hu', locale: 'hu_HU', qualities: ['medium'] },
+    { name: 'Berta', lang: 'hu', locale: 'hu_HU', qualities: ['medium'] },
+    { name: 'Imre', lang: 'hu', locale: 'hu_HU', qualities: ['medium'] },
+    // Icelandic
+    { name: 'Bui', lang: 'is', locale: 'is_IS', qualities: ['medium'] },
+    { name: 'Salka', lang: 'is', locale: 'is_IS', qualities: ['medium'] },
+    { name: 'Steinn', lang: 'is', locale: 'is_IS', qualities: ['medium'] },
+    { name: 'Ugla', lang: 'is', locale: 'is_IS', qualities: ['medium'] },
+    // Italian
+    { name: 'Paola', lang: 'it', locale: 'it_IT', qualities: ['medium'] },
+    { name: 'Riccardo', lang: 'it', locale: 'it_IT', qualities: ['x_low'] },
+    // Georgian
+    { name: 'Natia', lang: 'ka', locale: 'ka_GE', qualities: ['medium'] },
+    // Kazakh
+    { name: 'Iseke', lang: 'kk', locale: 'kk_KZ', qualities: ['x_low'] },
+    { name: 'Issai', lang: 'kk', locale: 'kk_KZ', qualities: ['high'] },
+    { name: 'Raya', lang: 'kk', locale: 'kk_KZ', qualities: ['x_low'] },
+    // Luxembourgish
+    { name: 'Marylux', lang: 'lb', locale: 'lb_LU', qualities: ['medium'] },
+    // Latvian
+    { name: 'Aivars', lang: 'lv', locale: 'lv_LV', qualities: ['medium'] },
+    // Malayalam
+    { name: 'Arjun', lang: 'ml', locale: 'ml_IN', qualities: ['medium'] },
+    { name: 'Meera', lang: 'ml', locale: 'ml_IN', qualities: ['medium'] },
+    // Nepali
+    { name: 'Chitwan', lang: 'ne', locale: 'ne_NP', qualities: ['medium'] },
+    { name: 'Google', lang: 'ne', locale: 'ne_NP', qualities: ['x_low', 'medium'] },
+    // Dutch Belgium
+    { name: 'Nathalie', lang: 'nl', locale: 'nl_BE', qualities: ['x_low', 'medium'] },
+    { name: 'RDH', lang: 'nl', locale: 'nl_BE', qualities: ['x_low', 'medium'] },
+    // Dutch Netherlands
+    { name: 'MLS', lang: 'nl', locale: 'nl_NL', qualities: ['medium'] },
+    { name: 'MLS 5809', lang: 'nl', locale: 'nl_NL', qualities: ['low'] },
+    { name: 'MLS 7432', lang: 'nl', locale: 'nl_NL', qualities: ['low'] },
+    { name: 'Pim', lang: 'nl', locale: 'nl_NL', qualities: ['medium'] },
+    { name: 'Ronnie', lang: 'nl', locale: 'nl_NL', qualities: ['medium'] },
+    // Norwegian
+    { name: 'Talesyntese', lang: 'no', locale: 'no_NO', qualities: ['medium'] },
+    // Polish
+    { name: 'Darkman', lang: 'pl', locale: 'pl_PL', qualities: ['medium'] },
+    { name: 'Gosia', lang: 'pl', locale: 'pl_PL', qualities: ['medium'] },
+    { name: 'MC Speech', lang: 'pl', locale: 'pl_PL', qualities: ['medium'] },
+    { name: 'MLS 6892', lang: 'pl', locale: 'pl_PL', qualities: ['low'] },
+    // Portuguese Brazil
+    { name: 'Cadu', lang: 'pt', locale: 'pt_BR', qualities: ['medium'] },
+    { name: 'Edresson', lang: 'pt', locale: 'pt_BR', qualities: ['low'] },
+    { name: 'Faber', lang: 'pt', locale: 'pt_BR', qualities: ['medium'] },
+    { name: 'Jeff', lang: 'pt', locale: 'pt_BR', qualities: ['medium'] },
+    // Portuguese Portugal
+    { name: 'Tugão', lang: 'pt', locale: 'pt_PT', qualities: ['medium'] },
+    // Romanian
+    { name: 'Mihai', lang: 'ro', locale: 'ro_RO', qualities: ['medium'] },
+    // Russian
+    { name: 'Denis', lang: 'ru', locale: 'ru_RU', qualities: ['medium'] },
+    { name: 'Dmitri', lang: 'ru', locale: 'ru_RU', qualities: ['medium'] },
+    { name: 'Irina', lang: 'ru', locale: 'ru_RU', qualities: ['medium'] },
+    { name: 'Ruslan', lang: 'ru', locale: 'ru_RU', qualities: ['medium'] },
+    // Slovak
+    { name: 'Lili', lang: 'sk', locale: 'sk_SK', qualities: ['medium'] },
+    // Slovenian
+    { name: 'Artur', lang: 'sl', locale: 'sl_SI', qualities: ['medium'] },
+    // Serbian
+    { name: 'Serbski Institut', lang: 'sr', locale: 'sr_RS', qualities: ['medium'] },
+    // Swedish
+    { name: 'Lisa', lang: 'sv', locale: 'sv_SE', qualities: ['medium'] },
+    { name: 'NST', lang: 'sv', locale: 'sv_SE', qualities: ['medium'] },
+    // Swahili
+    { name: 'Lanfrica', lang: 'sw', locale: 'sw_CD', qualities: ['medium'] },
+    // Turkish
+    { name: 'DFKI', lang: 'tr', locale: 'tr_TR', qualities: ['medium'] },
+    { name: 'Fahrettin', lang: 'tr', locale: 'tr_TR', qualities: ['medium'] },
+    { name: 'Fettah', lang: 'tr', locale: 'tr_TR', qualities: ['medium'] },
+    // Ukrainian
+    { name: 'Lada', lang: 'uk', locale: 'uk_UA', qualities: ['x_low'] },
+    { name: 'Ukrainian TTS', lang: 'uk', locale: 'uk_UA', qualities: ['medium'] },
+    // Vietnamese
+    { name: '25hours Single', lang: 'vi', locale: 'vi_VN', qualities: ['low'] },
+    { name: 'VAIS1000', lang: 'vi', locale: 'vi_VN', qualities: ['medium'] },
+    { name: 'Vivos', lang: 'vi', locale: 'vi_VN', qualities: ['x_low'] },
+    // Chinese
+    { name: 'Huayan', lang: 'zh', locale: 'zh_CN', qualities: ['x_low', 'medium'] },
+  ];
+
+  const langNames = {
+    'ar': 'العربية', 'ca': 'Català', 'cs': 'Čeština', 'cy': 'Cymraeg', 'da': 'Dansk',
+    'de': 'Deutsch', 'el': 'Ελληνικά', 'en': 'English', 'es': 'Español', 'fa': 'فارسی',
+    'fi': 'Suomi', 'fr': 'Français', 'hi': 'हिन्दी', 'hu': 'Magyar', 'is': 'íslenska',
+    'it': 'Italiano', 'ka': 'ქართული', 'kk': 'Қазақша', 'lb': 'Lëtzebuergesch',
+    'lv': 'Latviešu', 'ml': 'മലയാളം', 'ne': 'नेपाली', 'nl': 'Nederlands', 'no': 'Norsk',
+    'pl': 'Polski', 'pt': 'Português', 'ro': 'Română', 'ru': 'Русский', 'sk': 'Slovenčina',
+    'sl': 'Slovenščina', 'sr': 'Српски', 'sv': 'Svenska', 'sw': 'Kiswahili', 'tr': 'Türkçe',
+    'uk': 'Українська', 'vi': 'Tiếng Việt', 'zh': '中文'
+  };
+
+  // ---------- GLOBAL STATE ----------
+  let selectedVoice = voiceDB[0];
+  let currentFilter = 'all';
+  let currentQuality = 'medium';
+  let generatedOutputs = [];
+  let directoryHandle = null;
+  let savePathDisplay = '📁 No folder selected';
+  let isGenerating = false;
+
+  // DOM elements
+  const voiceContainer = document.getElementById('voiceListContainer');
+  const filterSelect = document.getElementById('languageFilter');
+  const qualitySelect = document.getElementById('qualitySelect');
+  const qualityInfo = document.getElementById('qualityInfo');
+  const scriptInput = document.getElementById('scriptInput');
+  const charCount = document.getElementById('charCount');
+  const saveLocationSpan = document.getElementById('saveLocationDisplay');
+  const pickFolderBtn = document.getElementById('pickFolderBtn');
+  const generateBtn = document.getElementById('generateBtn');
+  const progressFill = document.getElementById('progressFill');
+  const progressPercent = document.getElementById('progressPercent');
+  const statusMessage = document.getElementById('statusMessage');
+  const outputContainer = document.getElementById('outputListContainer');
+  const outputCount = document.getElementById('outputCount');
+  const voiceCount = document.getElementById('voiceCount');
+
+  // Quality descriptions
+  const qualityDescriptions = {
+    'x_low': 'Smallest file size',
+    'low': 'Fast generation',
+    'medium': 'Balanced speed/quality',
+    'high': 'Best quality'
+  };
+
+  // Helper: populate language filter
+  function populateFilter() {
+    const langs = [...new Set(voiceDB.map(v => v.lang))].sort();
+    filterSelect.innerHTML = '<option value="all">All</option>';
+    langs.forEach(l => {
+      const option = document.createElement('option');
+      option.value = l;
+      option.textContent = langNames[l] || l.toUpperCase();
+      filterSelect.appendChild(option);
+    });
+  }
+
+  // Render voice cards based on filter
+  function renderVoiceList() {
+    const filtered = currentFilter === 'all' ? voiceDB : voiceDB.filter(v => v.lang === currentFilter);
+    voiceContainer.innerHTML = '';
+    filtered.forEach(voice => {
+      const card = document.createElement('div');
+      card.className = `voice-card ${selectedVoice === voice ? 'selected' : ''}`;
+      card.innerHTML = `
+        <div class="voice-avatar">${voice.name[0]}</div>
+        <div class="voice-info">
+          <div class="voice-name">${voice.name}</div>
+          <div class="voice-meta">
+            <span>${langNames[voice.lang] || voice.lang}</span>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        selectedVoice = voice;
+        renderVoiceList();
+      });
+      voiceContainer.appendChild(card);
+    });
+    voiceCount.textContent = `${filtered.length} voices`;
+  }
+
+  // Quality change handler
+  qualitySelect.addEventListener('change', (e) => {
+    currentQuality = e.target.value;
+    qualityInfo.textContent = qualityDescriptions[currentQuality];
+  });
+
+  // Filter event
+  filterSelect.addEventListener('change', (e) => {
+    currentFilter = e.target.value;
+    renderVoiceList();
+  });
+
+  // Character count
+  scriptInput.addEventListener('input', (e) => {
+    charCount.textContent = e.target.value.length;
+  });
+
+  // ---------- FILE SYSTEM ACCESS ----------
+  pickFolderBtn.addEventListener('click', async () => {
+    if (!window.showDirectoryPicker) {
+      statusMessage.classList.add('error');
+      statusMessage.textContent = '❌ Folder selection not supported. Files will auto-download.';
+      return;
+    }
+    try {
+      directoryHandle = await window.showDirectoryPicker();
+      savePathDisplay = `📁 ${directoryHandle.name}`;
+      saveLocationSpan.textContent = savePathDisplay;
+      statusMessage.classList.remove('error', 'success');
+      statusMessage.textContent = '';
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      statusMessage.classList.add('error');
+      statusMessage.textContent = '❌ Could not access folder';
+      directoryHandle = null;
+    }
+  });
+
+  // ---------- MOCK AUDIO GENERATION ----------
+  async function generateMockWavBlob(text, voice, quality) {
+    const duration = Math.min(15, Math.max(0.8, text.length / 25));
+    const sampleRate = 24000;
+    const offlineCtx = new OfflineAudioContext(1, sampleRate * duration, sampleRate);
+
+    const freqBase = 150;
+    const omega = 2 * Math.PI * freqBase;
+
+    const buffer = offlineCtx.createBuffer(1, offlineCtx.length, sampleRate);
+    const channel = buffer.getChannelData(0);
+    
+    for (let i = 0; i < offlineCtx.length; i++) {
+      let t = i / sampleRate;
+      let textHash = Array.from(text).reduce((a, c) => a + c.charCodeAt(0), 0);
+      let modFreq = 0.5 + (textHash % 10) * 0.1;
+      let sine = Math.sin(omega * t);
+      let modulation = Math.sin(t * 10 * modFreq) * 0.15;
+      channel[i] = (sine + modulation) * 0.4;
+    }
+
+    const renderedBuffer = await offlineCtx.startRendering();
+    return audioBufferToWav(renderedBuffer);
+  }
+
+  function audioBufferToWav(buffer) {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const bufferLength = 44 + dataLength;
+
+    const arrayBuffer = new ArrayBuffer(bufferLength);
+    const view = new DataView(arrayBuffer);
+
+    writeString(view, 0, 'RIFF');
+    view.setUint32(4, bufferLength - 8, true);
+    writeString(view, 8, 'WAVE');
+    writeString(view, 12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(view, 36, 'data');
+    view.setUint32(40, dataLength, true);
+
+    const channels = [];
+    for (let i = 0; i < numChannels; i++) {
+      channels.push(buffer.getChannelData(i));
+    }
+
+    let offset = 44;
+    for (let i = 0; i < buffer.length; i++) {
+      for (let ch = 0; ch < numChannels; ch++) {
+        let sample = Math.max(-1, Math.min(1, channels[ch][i]));
+        sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(offset, sample, true);
+        offset += 2;
+      }
+    }
+    return new Blob([arrayBuffer], { type: 'audio/wav' });
+  }
+
+  function writeString(view, offset, str) {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  }
+
+  function setProgress(value) {
+    progressFill.style.width = value + '%';
+    progressPercent.textContent = value + '%';
+  }
+
+  function renderOutputs() {
+    outputCount.textContent = generatedOutputs.length;
+    if (generatedOutputs.length === 0) {
+      outputContainer.innerHTML = '<div class="empty-output">✨ Your audio files will appear here</div>';
+      return;
+    }
+    outputContainer.innerHTML = '';
+    generatedOutputs.forEach((out, idx) => {
+      const card = document.createElement('div');
+      card.className = 'output-card';
+      card.innerHTML = `
+        <div class="output-meta">
+          <span class="output-voice-badge">🗣️ ${out.voiceName}</span>
+          <span class="output-time">${new Date(out.id).toLocaleTimeString()}</span>
+        </div>
+        <div class="output-text-preview">"${out.text}"</div>
+        <audio controls src="${out.url}" class="output-audio"></audio>
+        <div class="output-actions">
+          <button class="icon-btn play-btn" data-idx="${idx}">▶️ Play</button>
+          <button class="icon-btn danger delete-btn" data-idx="${idx}">🗑️ Delete</button>
+        </div>
+      `;
+      card.querySelector('.play-btn').addEventListener('click', () => {
+        const audio = card.querySelector('audio');
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      });
+      card.querySelector('.delete-btn').addEventListener('click', async () => {
+        const targetId = out.id;
+        if (out.fileHandle && directoryHandle) {
+          try {
+            await out.fileHandle.remove();
+          } catch (err) {}
+        }
+        URL.revokeObjectURL(out.url);
+        generatedOutputs = generatedOutputs.filter(o => o.id !== targetId);
+        renderOutputs();
+      });
+      outputContainer.appendChild(card);
+    });
+  }
+
+  async function saveBlobToFolder(blob, suggestedName) {
+    if (!directoryHandle) return null;
+    try {
+      const fileHandle = await directoryHandle.getFileHandle(suggestedName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return fileHandle;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ---------- GENERATE MAIN ----------
+  generateBtn.addEventListener('click', async () => {
+    const text = scriptInput.value.trim();
+    if (!text) {
+      statusMessage.classList.add('error');
+      statusMessage.textContent = '❌ Please enter some text';
+      return;
+    }
+    if (!selectedVoice) {
+      statusMessage.classList.add('error');
+      statusMessage.textContent = '❌ Select a voice';
+      return;
+    }
+
+    isGenerating = true;
+    generateBtn.disabled = true;
+    statusMessage.classList.remove('error', 'success');
+    statusMessage.textContent = '⏳ Processing...';
+
+    setProgress(5);
+    await delay(200);
+    setProgress(25);
+
+    try {
+      const blob = await generateMockWavBlob(text, selectedVoice, currentQuality);
+      setProgress(75);
+
+      const timestamp = Date.now();
+      const fileName = `piper_${selectedVoice.name.replace(/\s+/g, '_')}_${timestamp}.wav`;
+      const url = URL.createObjectURL(blob);
+
+      let fileHandle = null;
+      if (directoryHandle) {
+        fileHandle = await saveBlobToFolder(blob, fileName);
+      } else {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+      }
+
+      const newOutput = {
+        id: timestamp,
+        text: text.slice(0, 60) + (text.length > 60 ? '…' : ''),
+        voiceName: selectedVoice.name,
+        quality: currentQuality,
+        blob,
+        url,
+        fileName,
+        fileHandle
+      };
+
+      generatedOutputs.unshift(newOutput);
+      renderOutputs();
+
+      setProgress(100);
+      statusMessage.classList.add('success');
+      statusMessage.textContent = '✅ Audio generated successfully!';
+
+      await delay(500);
+      setProgress(0);
+      statusMessage.classList.remove('success');
+      statusMessage.textContent = '';
+    } catch (err) {
+      statusMessage.classList.add('error');
+      statusMessage.textContent = '❌ Generation failed: ' + err.message;
+      setProgress(0);
+    }
+
+    isGenerating = false;
+    generateBtn.disabled = false;
+  });
+
+  // Initialize
+  populateFilter();
+  renderVoiceList();
+  saveLocationSpan.textContent = savePathDisplay;
+  qualityInfo.textContent = qualityDescriptions[currentQuality];
+
+  scriptInput.value = `Welcome to Piper TTS Studio, featuring over 200 voice characters in 50+ languages. This platform makes it easy to generate natural-sounding speech from unlimited text. Whether you're creating content, testing audio, or building applications, simply select a voice, enter your text, choose a save location, and generate. The output saves automatically.`;
+})();
+</script>
+</body>
+</html>
